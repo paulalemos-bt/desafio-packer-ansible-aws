@@ -1,0 +1,46 @@
+---
+# Playbook Ansible para instalar e configurar o servidor web Apache na AMI da AWS.
+- name: Configurar servidor web Apache na imagem AWS
+  hosts: all
+  become: true
+
+  tasks:
+    # Atualiza o cache do apt e instala o pacote apache2.
+    - name: Instalar Apache
+      ansible.builtin.apt:
+        name: apache2
+        state: present
+        update_cache: true
+
+    # Garante que o Apache esteja ativo e habilitado para iniciar no boot da VM.
+    - name: Garantir que o Apache esteja rodando e habilitado
+      ansible.builtin.service:
+        name: apache2
+        state: started
+        enabled: true
+
+    # Cria a página HTML personalizada que será exibida ao acessar o IP público.
+    - name: Criar página HTML personalizada
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: |
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Desafio Packer + Ansible - AWS</title>
+              <style>
+                  body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f4f4f9; }
+                  h1 { color: #2c3e50; }
+                  p { color: #555; font-size: 18px; }
+              </style>
+          </head>
+          <body>
+              <h1>Apache configurado com Packer e Ansible na AWS!</h1>
+              <p>Imagem imutável construída de forma automatizada.</p>
+          </body>
+          </html>
+        owner: root
+        group: root
+        mode: "0644"
